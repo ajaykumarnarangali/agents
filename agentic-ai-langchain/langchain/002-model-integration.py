@@ -4,7 +4,7 @@ from langchain.chat_models import init_chat_model
 
 load_dotenv()
 os.environ["GOOGLE_API_KEY"] = os.getenv("GOOGLE_API_KEY")
-os.environ["GROK_API_KEY"] = os.getenv("GROK_API_KEY")
+os.environ["GROQ_API_KEY"] = os.getenv("GROQ_API_KEY")
 
 model = init_chat_model("google_genai:gemini-3.5-flash-lite")
 
