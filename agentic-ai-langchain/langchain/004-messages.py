@@ -11,7 +11,6 @@
 from dotenv import load_dotenv
 import os
 from langchain.chat_models import init_chat_model
-from langchain.tools import tool
 
 load_dotenv()
 
