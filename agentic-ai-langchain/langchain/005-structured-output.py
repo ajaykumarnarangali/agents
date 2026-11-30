@@ -59,9 +59,10 @@ class MovieDict(TypedDict):
     director: Annotated[str, ..., "The director of the movie"]
     rating: Annotated[float, ..., "The movie's rating out of 10"]
 
+
 typedDict_structure = model.with_structured_output(MovieDict)
-response=typedDict_structure.invoke("give details of the movie avatar first part")
-print(response)
+# response = typedDict_structure.invoke("give details of the movie avatar first part")
+# print(response)
 
 # diff between pydantic and typeddict
 
@@ -69,3 +70,46 @@ print(response)
 # If incompatible data types or invalid values are provided, it raises a ValidationError (though compatible values may be converted).
 # - TypedDict: Defines the expected dictionary structure and data types but does not perform runtime validation.
 # It mainly helps static type checkers identify type mismatches.
+
+
+# Data Classes
+# In Python, dataclasses are used to create classes mainly for storing structured data,
+# without writing repetitive methods like __init__() yourself.
+
+from pydantic import BaseModel, Field
+from langchain.agents import create_agent
+
+
+class ContactInfo(BaseModel):
+    """Contact information for a person."""
+
+    name: str = Field(description="The name of the person")
+    email: str = Field(description="The email address of the person")
+    phone: str = Field(description="The phone number of the person")
+
+
+agent = create_agent(
+    model="google_genai:gemini-3.5-flash-lite",
+    response_format=ContactInfo,
+    system_prompt="You are a helpful assistant.",
+)
+
+# result = agent.invoke({
+#     "messages": [
+#         {"role": "user", "content": "Find contact information for John"}
+#     ]
+# })
+
+# print(result["structured_response"])
+
+from dataclasses import dataclass
+
+@dataclass
+class ContactInfo:
+    """Contact information for a person."""
+
+    name: str
+    email: str
+    phone: str
+
+# using data class, so that , we can also use this for structured output
