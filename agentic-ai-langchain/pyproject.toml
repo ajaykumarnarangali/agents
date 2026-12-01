@@ -12,6 +12,8 @@ dependencies = [
     "langchain-google-genai>=4.5.1",
     "langchain-groq>=1.2.1",
     "langchain-openai>=1.8.3",
+    "langgraph>=1.2.23",
+    "langsmith>=0.15.0",
     "notebook>=7.6.5",
     "python-dotenv>=1.2.4",
 ]
