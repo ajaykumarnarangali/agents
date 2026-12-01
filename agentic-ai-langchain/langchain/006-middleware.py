@@ -19,7 +19,7 @@ load_dotenv()
 os.environ["GOOGLE_API_KEY"] = os.getenv("GOOGLE_API_KEY")
 
 
-# SummarizationMiddleware is built-in LangChain middleware that summarizes older conversation messages when the 
+# SummarizationMiddleware is built-in LangChain middleware that summarizes older conversation messages when the
 # conversation becomes too long, helping manage token usage and the LLM's context window.
 # trigger: Defines when summarization should start (e.g., when the conversation reaches a token limit).
 # keep: Defines how much recent conversation history to retain after summarization (e.g., the latest 10 messages).
@@ -54,7 +54,73 @@ questions = [
     "What is 4*4?",
 ]
 
-for q in questions:
-    response = agent.invoke({"messages": [HumanMessage(content=q)]}, config)
-    print(f"Messages: {response}")
-    print(f"Messages count: {len(response['messages'])}")
+# for q in questions:
+#     response = agent.invoke({"messages": [HumanMessage(content=q)]}, config)
+#     print(f"Messages: {response}")
+#     print(f"Messages count: {len(response['messages'])}")
+
+
+# Human-in-the-Loop (HITL) Middleware: Pauses an agent's execution when human intervention is required, '
+# 'such as before executing a sensitive tool call. The agent waits for the human's response (approve, reject, or modify),
+# and then continues execution based on that decision.
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
+
+def read_email_tool(email_id: str) -> str:
+    """Mock function to read an email by its ID."""
+    return f"Email content for ID: {email_id}"
+
+
+def send_email_tool(recipient: str, subject: str, body: str) -> str:
+    """Mock function to send an email."""
+    return f"Email sent to {recipient} with subject '{subject}'"
+
+
+agent = create_agent(
+    model="google_genai:gemini-3.5-flash-lite",
+    tools=[read_email_tool, send_email_tool],
+    checkpointer=InMemorySaver(),
+    middleware=[
+        HumanInTheLoopMiddleware(
+            interrupt_on={
+                "send_email_tool": {
+                    "allowed_decisions": ["approve", "edit", "reject"],
+                },
+                "read_email_tool": False,
+            }
+        )
+    ],
+)
+
+config = {"configurable": {"thread_id": "test-approve"}}
+
+result = agent.invoke(
+    {
+        "messages": [
+            HumanMessage(
+                content="Send email to john@test.com with subject 'Hello' and body 'How are you?'"
+            )
+        ]
+    },
+    config=config,
+)
+
+if "__interrupt__" in result:
+    print("⏸️ Paused! Approving...")
+
+    result = agent.invoke(
+        Command(
+            resume={
+                "decisions": [
+                    {"type": "approve"},
+                ]
+            }
+        ),
+        config=config,
+    )
+    
+    print(f"✅ Result: {result['messages'][-1].content}")
