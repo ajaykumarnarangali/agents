@@ -58,7 +58,8 @@ graph_builder.add_node("tools", ToolNode(tools))
 
 graph_builder.add_edge(START, "llmchatbot")
 graph_builder.add_conditional_edges("llmchatbot", tools_condition)
-graph_builder.add_edge("llmchatbot", END)
+# graph_builder.add_edge("llmchatbot", END) before ReAct
+graph_builder.add_edge("tools", "llmchatbot")
 
 graph = graph_builder.compile()
 
@@ -66,7 +67,7 @@ graph = graph_builder.compile()
 
 # try:
 #     png_data = graph.get_graph().draw_mermaid_png()
-#     with open("chatbot_with_tool_node.png", "wb") as f:
+#     with open("chatbot_ReAct_architecture.png", "wb") as f:
 #         f.write(png_data)
 
 #     print("Graph saved as graph.png")
@@ -94,3 +95,16 @@ result = graph.invoke(
 for message in result["messages"]:
     if isinstance(message, AIMessage) and message.tool_calls:
         print(message.tool_calls)
+
+# The model breaks down the given prompt into multiple tasks. For example, the first task is to get the weather in Calicut,
+# so it makes a tool call.
+# In our current architecture, after the tool call, the workflow ends. But instead, we need to send the tool result back to the
+# model so it can process the remaining tasks and make additional tool calls if necessary.
+# Finally, once all tasks are completed, the model generates a combined summary as the final response.
+
+# We call this type of architecture the ReAct (Reasoning + Acting) architecture.
+
+# ReAct has three main components:
+# 1. Reasoning (Thought): The LLM decides what needs to be done next.
+# 2. Acting (Action): The agent performs an action, such as calling a tool.
+# 3. Observation: The agent receives and examines the tool's result.
