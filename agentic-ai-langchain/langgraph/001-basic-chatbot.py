@@ -30,6 +30,11 @@ from langchain_tavily import TavilySearch
 from langgraph.prebuilt import ToolNode, tools_condition
 from datetime import datetime
 from langchain.tools import tool
+from langgraph.checkpoint.memory import (
+    MemorySaver,
+)  # adding memory to this, because once flow completed it didnt remember the chat
+
+memory = MemorySaver()
 
 tavily = TavilySearch(max_results=2)
 
@@ -61,7 +66,7 @@ graph_builder.add_conditional_edges("llmchatbot", tools_condition)
 # graph_builder.add_edge("llmchatbot", END) before ReAct
 graph_builder.add_edge("tools", "llmchatbot")
 
-graph = graph_builder.compile()
+graph = graph_builder.compile(checkpointer=memory)
 
 # from IPython.display import Image, display
 
@@ -74,27 +79,26 @@ graph = graph_builder.compile()
 # except Exception as e:
 #     print(f"Graph visualization failed: {e}")
 
-result = graph.invoke(
-    {
-        "messages": [
-            SystemMessage(content="""
-            You are an assistant with access to tools.
+# config = {
+#     "configurable": {"thread_id": "1"}
+# }  # here memory is stored based on thread id
+# result = graph.invoke(
+#     {"messages": [HumanMessage(content="Hi, my name is Ajay")]}, config=config
+# )
 
-            If the user asks for both weather and today's date,
-            you MUST call both:
-            1. tavily_search
-            2. get_current_date
-        """),
-            HumanMessage(
-                content="What is the current weather in Calicut, Kerala, and what is today's date?"
-            ),
-        ]
-    }
-)
+# print(result["messages"][-1].content)
 
-for message in result["messages"]:
-    if isinstance(message, AIMessage) and message.tool_calls:
-        print(message.tool_calls)
+# result = graph.invoke(
+#     {"messages": [HumanMessage(content="What is my name?")]}, config=config
+# )
+
+# last_message = next(
+#     msg
+#     for msg in reversed(result["messages"])
+#     if isinstance(msg, AIMessage) and not msg.tool_calls
+# )
+
+# print(last_message.content)
 
 # The model breaks down the given prompt into multiple tasks. For example, the first task is to get the weather in Calicut,
 # so it makes a tool call.
@@ -108,3 +112,59 @@ for message in result["messages"]:
 # 1. Reasoning (Thought): The LLM decides what needs to be done next.
 # 2. Acting (Action): The agent performs an action, such as calling a tool.
 # 3. Observation: The agent receives and examines the tool's result.
+
+
+# Memory in AI
+# Definition:
+# Memory in AI is a mechanism that allows an AI application to store important information from previous interactions
+# and retrieve relevant information when processing a new user prompt.
+
+# Main points
+# 1. Storage: Store useful information from previous interactions in a separate storage system (database or vector database).
+# 2. Extraction: Identify and save important information rather than storing every message as memory.
+# 3. Retrieval: When a new prompt arrives, retrieve only the memories relevant to that prompt using similarity search,
+#               keyword search, etc.
+# 4. Context construction: Construct a new context for the current prompt using retrieved memories.
+# 5. LLM processing: Pass the constructed context and current prompt to the LLM to generate a response.
+# 6. Persistence: Memory can retain useful information across multiple conversations and application restarts.
+
+# Important distinction
+# We don't need to maintain and pass the entire message history as context for every new prompt.
+# Instead, we retrieve only the relevant information from memory and construct a new context for the current prompt.
+
+
+# ---- STREAMING ----
+
+streamMemory = MemorySaver()
+
+
+def superBot(state: State):
+    response = llm.invoke(state["messages"])
+    return {"messages": [response]}
+
+
+streamGraph = StateGraph(State)
+
+streamGraph.add_node("Superbot", superBot)
+
+streamGraph.add_edge(START, "Superbot")
+streamGraph.add_edge("Superbot", END)
+
+streamGraphBuilder = streamGraph.compile(checkpointer=streamMemory)
+
+
+config = {
+    "configurable": {"thread_id": "1"}
+}  # here memory is stored based on thread id
+# response = streamGraphBuilder.stream(
+#     {"messages": [HumanMessage(content="Explain how the internet works.")]},
+#     config=config,
+#     stream_mode="messages",
+# )
+
+# for message_chunk, metadata in response:
+#     if message_chunk.content:
+#         print(message_chunk.content, end="", flush=True)
+
+
+# 
