@@ -1,0 +1,59 @@
+------  RAG ------
+Retrieval-Augmented Generation (RAG) is the process of optimizing the output of a large language model, 
+so it references an authoritative knowledge base outside of its training data sources before generating a response. 
+Large Language Models (LLMs) are trained on vast volumes of data and use billions of parameters to generate original output
+for tasks like answering questions, translating languages, and completing sentences. 
+RAG extends the already powerful capabilities of LLMs to specific domains or an organization's internal knowledge base,
+all without the need to retrain the model.
+It is a cost-effective approach to improving LLM output so it remains relevant, accurate, and useful in various contexts.
+
+Normal LLM
+- Has its own internal embedding matrix and trained parameters.
+- Uses those learned parameters to understand input and generate responses.
+- Doesn't automatically know your private song collection.
+
+Complete RAG workflow — Who does what?
+
+There are two phases: Indexing your data and Retrieving information when the user asks a question.
+Phase 1: Indexing your own data (done before user searches)
+1. Collect your data: Get song metadata (title, artist, language, mood, etc.).
+Done by: Your Python application.
+
+2. Convert text into tokens: The song information is split into tokens internally.
+Done by: Embedding model's tokenizer.
+
+3. Convert tokens into numerical vectors (embeddings): The embedding model processes the tokens and generates a vector representing their semantic meaning.
+Done by: Embedding model.
+
+4. Store embeddings: Store the generated vectors along with the original song metadata and IDs.
+Done by: Your Python application + Vector database.
+Phase 2: User searches for information
+5. User provides input: "Find romantic Malayalam songs."
+Done by: User.
+
+6. Convert query into tokens: The query text is split into tokens.
+Done by: Embedding model's tokenizer.
+
+7. Convert tokens into an embedding vector: Generate a numerical representation of the user's query.
+Done by: Embedding model.
+
+8. Similarity search: Compare the query vector with stored song vectors and identify relevant records.
+Done by: Vector database.
+
+9. Retrieve original information: Return matching song metadata, not just numerical vectors.
+Done by: Vector database.
+
+10. Prepare context: Format the retrieved song information and user's original question for the LLM.
+Done by: Your Python application.
+
+11. Tokenize the LLM input: The question and retrieved context are converted into tokens and token IDs.
+Done by: LLM tokenizer.
+
+12. Embedding lookup: Convert token IDs into the LLM's internal token embeddings.
+Done by: LLM's embedding layer.
+
+13. Transformer processing: Process the embeddings using self-attention, feed-forward layers and learned parameters.
+Done by: LLM (Transformer).
+
+14. Generate response: Predict the next token repeatedly to generate the final answer.
+Done by: LLM.

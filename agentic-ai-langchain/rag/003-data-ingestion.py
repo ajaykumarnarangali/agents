@@ -17,4 +17,26 @@ doc = Document(
     metadata={"source": "example.txt", "page": 1, "author": "AjayKumar N"},
 )
 
-print(doc)
+# create documemnt from single file
+from langchain_community.document_loaders import TextLoader, DirectoryLoader
+
+# loader = TextLoader("data/text_files/001-note.txt")
+# docs = loader.load()
+
+# Load all .txt files from the specified directory using TextLoader
+# We can also Load all specified file types (e.g., .txt, .pdf, .md) from a directory using the appropriate loader
+text_files_loader = DirectoryLoader(
+    "data/text_files/", glob="*.txt", loader_cls=TextLoader
+)
+text_file_docs = text_files_loader.load()
+
+# print(text_file_docs)
+
+from langchain_community.document_loaders import PyMuPDFLoader, PyPDFLoader
+
+pdf_files_loader = DirectoryLoader(
+    "data/pdfs/", glob="*.pdf", loader_cls=PyMuPDFLoader,show_progress=False
+)
+pdf_file_docs = pdf_files_loader.load()
+
+print(pdf_file_docs)
