@@ -49,8 +49,58 @@ text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 text_file_chunks = text_splitter.split_documents(text_file_docs)
 pdf_file_chunks = text_splitter.split_documents(pdf_file_docs)
 
-print("Text File Chunks:")
-print(text_file_chunks)
+# print("Text File Chunks:")
+# print(text_file_chunks)
 
-print("\nPDF File Chunks:")
-print(pdf_file_chunks)
+# print("\nPDF File Chunks:")
+# print(pdf_file_chunks)
+
+
+# ----- Embedding ------
+
+import numpy as np  # Handles numerical arrays and mathematical operations. Useful for working with embedding vectors.
+from sentence_transformers import (
+    SentenceTransformer,
+)  # Loads pretrained embedding models and converts text into numerical vectors.
+import chromadb  # stores embedding vectors, original text, and metadata, and performs similarity searches.
+from chromadb.config import Settings  # ChromaDB configuration module.
+import uuid
+from typing import List, Dict, Any, Tuple  # type hints from Python's typing module.
+from sklearn.metrics.pairwise import (
+    cosine_similarity,
+)  # It is a mathematical function used to calculate the similarity between two vectors.
+
+
+class EmbeddingManager:
+
+    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+        self.model_name = model_name
+        self.model = None
+        self._load_model()
+
+    def _load_model(self):
+        try:
+            print(f"Loading Embedding Model:{self.model_name}")
+
+            self.model = SentenceTransformer(self.model_name)
+
+            print("Embedding Model loaded successfully!")
+            print(f"Embedding Dimensions: {self.model.get_embedding_dimension()}")
+        except Exception as e:
+            print(f"Error loading embedding model: {e}")
+            raise
+
+    def generate_embeddings(self, texts: List[str]) -> np.ndarray:
+
+        if not self.model:
+            print("Model is not loaded yet")
+
+        print(f"Generating embeddings for {len(texts)} texts...")
+
+        embeddings = self.model.encode(texts, show_progress_bar=True)
+
+        print(f"Generated embeddings with shape: {embeddings.shape}")
+        return embeddings
+
+embedding_manager=EmbeddingManager()
+print(embedding_manager)

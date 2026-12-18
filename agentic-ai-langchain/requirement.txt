@@ -8,3 +8,12 @@ langchain-google-genai
 langgraph
 langsmith
 langchain-tavily
+
+
+langchain-core
+langchain-text-splitters
+pypdf
+pymupdf
+faiss-cpu
+chromadb
+sentence-transformers
