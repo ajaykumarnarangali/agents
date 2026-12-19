@@ -12,10 +12,10 @@
 
 from langchain_core.documents import Document
 
-doc = Document(
-    page_content="this is the main text content that I'm using to create RAG",
-    metadata={"source": "example.txt", "page": 1, "author": "AjayKumar N"},
-)
+# doc = Document(
+#     page_content="this is the main text content that I'm using to create RAG",
+#     metadata={"source": "example.txt", "page": 1, "author": "AjayKumar N"},
+# )
 
 # create documemnt from single file
 from langchain_community.document_loaders import TextLoader, DirectoryLoader
@@ -70,6 +70,7 @@ from typing import List, Dict, Any, Tuple  # type hints from Python's typing mod
 from sklearn.metrics.pairwise import (
     cosine_similarity,
 )  # It is a mathematical function used to calculate the similarity between two vectors.
+from pathlib import Path
 
 
 class EmbeddingManager:
@@ -152,8 +153,12 @@ class VectorStore:
             doc_id = f"doc_{uuid.uuid4().hex[:8]}_{i}"
             ids.append(doc_id)
 
+            source = doc.metadata["source"]
+            file_type = Path(source).suffix.lstrip(".").lower()
+
             metadata = dict(doc.metadata)
             metadata["doc_index"] = i
+            metadata["file_type"] = file_type
             metadata["content_length"] = len(doc.page_content)
             metadatas.append(metadata)
 
@@ -175,3 +180,13 @@ class VectorStore:
 
 
 vector_store = VectorStore()
+
+all_chunks = text_file_chunks + pdf_file_chunks
+all_chunks_text_list = [
+    chunk.page_content for chunk in all_chunks
+]
+
+all_embeddings=embedding_manager.generate_embeddings(all_chunks_text_list)
+vector_store.add_documents(all_chunks,all_embeddings)
+
+print(all_embeddings)

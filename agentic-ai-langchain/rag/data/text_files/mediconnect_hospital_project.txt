@@ -1,0 +1,51 @@
+MEDICONNECT – HEALTHCARE MANAGEMENT PLATFORM
+Project Overview
+
+MediConnect is a healthcare management platform currently under development. It is designed to connect patients, doctors, and hospitals through a role-based system for managing hospital information, doctor profiles, appointments, and healthcare-related communication.
+
+TECHNOLOGY STACK
+Backend: Node.js, Express.js, TypeScript
+Frontend: React.js
+Database: PostgreSQL
+Caching and rate limiting: Redis
+Messaging: RabbitMQ
+Service communication: REST APIs and gRPC
+Authentication: JWT-based authentication with access and refresh token handling
+Infrastructure: Docker, Docker Compose, and Nginx reverse proxy
+Validation and API contracts: Zod and ts-rest
+
+USER ROLES AND ACCESS CONTROL
+The platform is designed around four main roles:
+- PATIENT: can discover doctors and hospitals, view availability, and manage appointment-related activities.
+- DOCTOR: can manage professional information, hospital affiliations, department assignments, and schedule-related information.
+- HOSPITAL_ADMIN: can manage hospital details, departments, and doctors associated with the hospital.
+- GLOBAL_ADMIN: supports platform-level administration and oversight.
+
+Authorization is enforced on the backend, not only through frontend role-based UI. Authenticated requests use JWT claims to identify the user and role, while protected endpoints apply authorization checks before allowing operations.
+
+MICROSERVICE ARCHITECTURE
+The backend is organized as separate services to keep responsibilities isolated. The architecture includes authentication, hospital, doctor, and notification capabilities, with additional healthcare workflows being developed around appointments, payments, consultations, and chat.
+
+Services communicate through REST APIs for request-response operations. RabbitMQ is used for asynchronous event-driven workflows, while gRPC is used for selected internal service-to-service communication. Docker Compose provides the local multi-service environment, and Nginx acts as a reverse proxy for routing incoming API requests.
+
+HOSPITAL AND DOCTOR MANAGEMENT
+Hospital administration features include managing hospital information and departments. Hospital administrators are associated with their hospital through an administrator-to-hospital relationship. Department operations validate that the requesting administrator belongs to the hospital and that the hospital is active. Department names are intended to be unique within each hospital, and departments support active and inactive statuses.
+
+Doctor management includes maintaining professional information and managing doctor-to-hospital affiliations. An affiliation can contain the hospital, department, designation, status, and joining information. Hospital administrators can discover doctors through paginated and searchable directory APIs before assigning them to a hospital or department.
+
+APPOINTMENTS AND HEALTHCARE WORKFLOWS
+The platform is designed to support doctor discovery, availability, appointment scheduling, cancellation and rescheduling. Appointment confirmation is linked to the payment workflow: a successful payment confirms the appointment. Payment failure does not represent a manual doctor rejection or acceptance process.
+
+AUTHENTICATION AND INFRASTRUCTURE
+The authentication design uses short-lived access tokens and refresh-token handling. Refresh tokens are intended to be stored and managed securely, with HTTP-only cookies used for browser sessions. Redis supports refresh-token tracking and rate limiting. PostgreSQL stores the platform's persistent relational data.
+
+Docker is used to containerize backend services and their supporting infrastructure. Nginx provides reverse-proxy routing. The system is being developed with service boundaries, backend validation, role-based authorization, and maintainable API contracts in mind.
+
+NOTIFICATIONS AND REAL-TIME COMMUNICATION
+The notification capability is designed to persist notifications in PostgreSQL so users can access them even when offline. RabbitMQ supports asynchronous notification processing. Socket.IO/WebSockets are being integrated for real-time delivery to connected users. Notification events are categorized by recipient role and event type, with user notification preferences controlling delivery behavior.
+
+PROJECT STATUS
+MediConnect is an ongoing personal project. The architecture and core service structure are in place, and features are being implemented incrementally. Current development work includes hospital department management, doctor directories and hospital assignments, backend authorization, and notification infrastructure. Appointment, payment, consultation, chat, and broader real-time workflows form part of the wider platform scope; they should not all be considered fully completed.
+
+PROJECT GOAL
+The goal is to build a modular healthcare platform with clear service boundaries, secure role-based access, reliable asynchronous processing, and a maintainable foundation for patient, doctor, and hospital workflows.
