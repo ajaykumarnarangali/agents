@@ -34,3 +34,14 @@ Finally, using Guardrails, an AI Agent:
 - Only returns validated, safe, and compliant outputs.
 - Prevents unauthorized access and unwanted operations.
 - Operates within its predefined scope and restrictions.
+
+
+we can do Guardrails with 
+-->validate with models
+-->rule based regex, keyword
+
+in langcahin we can use middlewares 
+-->human in middle
+-->after agent
+-->before agent
+-->PII middlewares
