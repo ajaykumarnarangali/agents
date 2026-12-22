@@ -113,16 +113,16 @@ class RagRetrieval:
                 for i, (doc_id, document, metadata, distance) in enumerate(zip(ids, documents, metadatas, distances)):
                     # Convert distance to similarity score (ChromaDB uses cosine distance)
                     similarity_score = 1 - distance
-
-                    # if similarity_score >= score_threshold:
-                    retrieved_docs.append({
-                                                'id': doc_id,
-                                                'content': document,
-                                                'metadata': metadata,
-                                                'similarity_score': similarity_score,
-                                                'distance': distance,
-                                                'rank': i + 1
-                                            })    
+                    
+                    if similarity_score >= score_threshold:
+                        retrieved_docs.append({
+                            'id': doc_id,
+                            'content': document,
+                            'metadata': metadata,
+                            'similarity_score': similarity_score,
+                            'distance': distance,
+                            'rank': i + 1
+                        })
 
                 print(f"Retrieved {len(retrieved_docs)} documents (after filtering)")
             else:
@@ -145,3 +145,5 @@ matched_embeddings = rag_retrieval.retrieve(
 )
 
 print(matched_embeddings)
+
+# after this result give to model , for proper way info

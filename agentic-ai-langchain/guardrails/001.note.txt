@@ -1,0 +1,36 @@
+Guardrails in AI agents are a set of rules, restrictions, and validation mechanisms used to control an AI agent's behaviour,
+ensuring it only performs permitted tasks, provides appropriate responses, and prevents harmful, irrelevant, 
+or unauthorized actions.
+
+Types of Guardrails in AI Agents
+1. Input Guardrails
+- Validate user input before sending it to the LLM.
+- Block irrelevant or out-of-scope questions.
+- Detect malicious inputs and prompt injection.
+- Example: Healthcare agent blocks Python programming questions.
+2. Output Guardrails
+- Validate LLM responses before sending them to users.
+- Prevent harmful or inappropriate responses.
+- Prevent sensitive information leakage.
+- Validate response formats (JSON, schemas, etc.).
+- Example: Block responses containing unsafe medical advice.
+3. Tool Guardrails
+- Control which tools an AI agent can access.
+- Restrict unauthorized tool execution.
+- Verify user permissions before executing actions.
+- Require confirmation for sensitive operations.
+- Example: A patient cannot cancel another patient's appointment.
+4. Behavioural Guardrails
+- Define the agent's responsibilities and boundaries.
+- Restrict the agent to its specific domain.
+- Define how the agent should respond.
+- Prevent the agent from performing tasks outside its purpose.
+- Example: A healthcare agent only answers healthcare-related questions.
+
+
+Finally, using Guardrails, an AI Agent:
+- Only processes safe and appropriate inputs.
+- Only performs authorized and approved actions.
+- Only returns validated, safe, and compliant outputs.
+- Prevents unauthorized access and unwanted operations.
+- Operates within its predefined scope and restrictions.
