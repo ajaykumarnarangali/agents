@@ -1,0 +1,16 @@
+ALLOWED_AUDIO_TYPES = {
+    ".mp3",
+    ".flac",
+    ".wav",
+    ".aac",
+    ".m4a",
+    ".ogg",
+    ".opus",
+    ".wma",
+    ".aiff",
+    ".alac",
+    ".ape",
+    ".wv",
+    ".dsf",
+    ".dff",
+}
