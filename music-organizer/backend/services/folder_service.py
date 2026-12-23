@@ -1,19 +1,7 @@
 import os
 import re
 from api.schemas.constants import ALLOWED_AUDIO_TYPES
-from mutagen import File
-import hashlib
 from pprint import pprint
-
-
-def getFileHash(filePath):
-    sha256 = hashlib.sha256()
-
-    with open(filePath, "rb") as file:
-        for chunk in iter(lambda: file.read(8192), b""):
-            sha256.update(chunk)
-
-    return sha256.hexdigest()
 
 
 def getAllSubfoldersAndFiles(folderName="", allowedTypes=None):
