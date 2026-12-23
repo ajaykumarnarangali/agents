@@ -1,0 +1,19 @@
+
+name: music-organizer
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: music-organizer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: music_organizer
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: your_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

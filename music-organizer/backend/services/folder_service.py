@@ -53,6 +53,11 @@ def getAllSubfoldersAndFiles(folderName="", allowedTypes=None):
 
     return entriesInfo
 
+# def storeSelectedFolder():
+
+# def storeSubfoldersOfSelectedFolder(selected_folder_id,parent_folder_id):
+    
+
 
 # folderName = r"H:\TestFolder"
 folderName = r"F:\songs_captured_thrissur"
